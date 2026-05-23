@@ -1,0 +1,216 @@
+{
+  "name": "scholarshipform",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Scholarship ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Percentage",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mobile Number",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email id",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "ea8280a4-7ac0-4afc-b28c-11ef07cb2b1e",
+      "name": "On form submission",
+      "webhookId": "39c6ecb6-c647-4dc4-86a0-dc5b60a6e3e0"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "066efdbb-26f0-4f4a-ae6b-a877872094fd",
+              "name": "First Name",
+              "value": "={{ $json['First Name'] }} {{ $json['Last name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "06e83af2-54e1-4e90-a60f-cfd36757b01d",
+              "name": "Mobile Number",
+              "value": "=+91 {{ $json['Mobile Number'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -160
+      ],
+      "id": "39140020-594c-42d5-99e2-bfe1ad3ea48b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dcc74cf6-1afe-465e-a859-ebf5da0ce71f",
+              "leftValue": "={{ $('On form submission').item.json.Percentage }}",
+              "rightValue": 90,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -160
+      ],
+      "id": "d260bc6d-199a-455f-9f84-607bf45d8ff6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Email id'] }}",
+        "subject": "=hello  {{ $('Edit Fields').item.json['First Name'] }},",
+        "message": "=as you have  {{ $('On form submission').item.json.Percentage }}%. you are elidgible for the scholarship",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -256
+      ],
+      "id": "62948b03-d781-444c-99d6-206480c3d757",
+      "name": "Send a message",
+      "webhookId": "96827cc9-bd73-4f12-bfd4-a0bca22fcb70",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VH6YaLpuIXAsA1OP",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Email id'] }}",
+        "subject": "=hello  {{ $('Edit Fields').item.json['First Name'] }}, ",
+        "message": "= as your {{ $('On form submission').item.json.Percentage }}% is less than 90.you are not elidgible for scholarship",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "f57dd5cd-b7e0-4c1e-a510-b1d6b2e57965",
+      "name": "Send a message1",
+      "webhookId": "96827cc9-bd73-4f12-bfd4-a0bca22fcb70",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VH6YaLpuIXAsA1OP",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5fc72b30-dc5e-4430-bfa7-640b43cd7d75",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7fe3328b220fc694e63296c563b3c18c3c7200ecf9bde2c0d4bfd4f134664e51"
+  },
+  "id": "eNpoBURraYw63JJq",
+  "tags": []
+}
